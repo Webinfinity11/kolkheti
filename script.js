@@ -79,7 +79,7 @@
   }
 
   // ---------- Viewport lock ----------
-  // --vh is the tallest viewport we have seen at this width — the largest the
+  // --vh is the tallest viewport we have seen at this width - the largest the
   // page gets once a mobile address bar is out of the way. It only ever grows,
   // so a bar sliding in and out can never resize the stage mid-scroll; a real
   // resize (width change or orientation flip) resets the measurement.
@@ -120,7 +120,7 @@
   // breathing room we want around it. Plain "cover" on a 9:19.5 phone zooms so
   // hard that the western tip falls off the left edge, so the zoom is capped at
   // whatever still keeps this box on screen. Anything the frame then leaves
-  // uncovered is filled with a blurred blow-up of itself — no black bands.
+  // uncovered is filled with a blurred blow-up of itself - no black bands.
   const MAP = { w: 777, h: 373 };
   const MAP_MARGIN = 1.18;
   const SAFE_W = MAP.w * MAP_MARGIN;
@@ -132,7 +132,7 @@
     return Math.min(cover, w / SAFE_W, h / SAFE_H);
   }
 
-  // Tiny offscreen copy of the frame, blown back up for the backdrop — far
+  // Tiny offscreen copy of the frame, blown back up for the backdrop - far
   // cheaper per frame than ctx.filter = "blur(...)" and works everywhere.
   const backdrop = document.createElement("canvas");
   backdrop.width = 48;
@@ -218,7 +218,7 @@
 
   // ---------- Spotlight reveal ----------
   // The tiger skin only shows inside a soft circle that follows the cursor on
-  // desktop and the finger while it stays pressed on touch — same gesture,
+  // desktop and the finger while it stays pressed on touch - same gesture,
   // different input. Screen px, scaled down so it can't swallow a phone screen.
   const spotlightR = () => Math.max(110, Math.min(stage.clientWidth * 0.32, 260));
   const spot = document.getElementById("spot");
@@ -268,7 +268,7 @@
     pointer.active = false;
   });
 
-  // Touch: press on the map and drag — the skin follows the finger and fades
+  // Touch: press on the map and drag - the skin follows the finger and fades
   // back out on release. Pointer capture keeps the drag alive outside the
   // outline once it has started.
   hit.addEventListener("pointerdown", (e) => {
@@ -293,7 +293,7 @@
   hit.addEventListener("pointercancel", endTouch);
 
   // touch-action on an SVG child is ignored by Chrome and Safari, so the page
-  // kept scrolling under the finger. Cancel the scroll here instead — only for
+  // kept scrolling under the finger. Cancel the scroll here instead - only for
   // the duration of a reveal drag, so ordinary scrolling is untouched.
   document.addEventListener("touchmove", (e) => {
     if (pointer.touch) e.preventDefault();
@@ -377,7 +377,7 @@
       });
       if (!res.ok) throw new Error();
       form.reset();
-      say("Thank you — we will let you know.");
+      say("Thank you - we will let you know.");
     } catch {
       say("Something went wrong. Please try again.", true);
     } finally {

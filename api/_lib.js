@@ -99,7 +99,7 @@ export async function readContent() {
 }
 
 const str = (v, fallback = "", max = 4000) =>
-  (typeof v === "string" ? v : fallback).replace(/maison kolkheti/gi, "Maison Colchia").slice(0, max).trim();
+  (typeof v === "string" ? v : fallback).replace(/maison kolkheti/gi, "Maison Colchia").replace(/[–—]/g, "-").slice(0, max).trim();
 const color = (v, fallback) => (/^#[0-9a-f]{6}$/i.test(v || "") ? v : fallback);
 const url = (v) => (typeof v === "string" && /^https:\/\/[^\s"'<>]+$/.test(v) ? v : "");
 
@@ -112,7 +112,35 @@ const link = (v) => {
 const day = (v, fallback) =>
   v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : fallback;
 
-function section(input, def) {
+// The fields printed on an artist card. Entries saved before the card existed
+// keep their "medium" line as the title under the name.
+const artist = (it) => ({
+  name: str(it?.name, "", 200),
+  role: str(it?.role ?? it?.medium, "", 300),
+  born: str(it?.born, "", 200),
+  lives: str(it?.lives, "", 200),
+  education: str(it?.education, "", 300),
+  style: str(it?.style, "", 300),
+  shows: str(it?.shows, "", 300),
+  prize: str(it?.prize, "", 300),
+  note: str(it?.note),
+  questions: str(it?.questions, "", 1000),
+  image: url(it?.image),
+  video: url(it?.video),
+  a: color(it?.a, "#17171a"),
+  b: color(it?.b, "#2a2a30"),
+});
+
+const piece = (it) => ({
+  name: str(it?.name, "", 200),
+  medium: str(it?.medium, "", 300),
+  note: str(it?.note),
+  image: url(it?.image),
+  a: color(it?.a, "#17171a"),
+  b: color(it?.b, "#2a2a30"),
+});
+
+function section(input, def, shape = piece) {
   const s = input && typeof input === "object" ? input : {};
   const meta = Array.isArray(s.meta) ? s.meta : def.meta;
   const items = Array.isArray(s.items) ? s.items : def.items;
@@ -126,14 +154,31 @@ function section(input, def) {
     })),
     closingTitle: str(s.closingTitle, def.closingTitle, 200),
     closingText: str(s.closingText, def.closingText),
-    items: items.slice(0, 200).map((it) => ({
-      name: str(it?.name, "", 200),
-      medium: str(it?.medium, "", 300),
-      note: str(it?.note),
-      image: url(it?.image),
-      a: color(it?.a, "#17171a"),
-      b: color(it?.b, "#2a2a30"),
-    })),
+    items: items.slice(0, 200).map(shape),
+  };
+}
+
+// Story photos are uploads, or the ones that ship with the site
+const picture = (v) => (/^\/assets\/story\/[\w-]+\.webp$/.test(v || "") ? v : url(v));
+const photos = (input, def) =>
+  (Array.isArray(input) ? input : def).slice(0, 100).map((p) => ({
+    image: picture(p?.image),
+    caption: str(p?.caption, "", 300),
+  }));
+
+function story(input) {
+  const s = input && typeof input === "object" ? input : {};
+  const d = DEFAULTS.story;
+  return {
+    tag: str(s.tag, d.tag, 80),
+    title: str(s.title, d.title, 200),
+    lead: str(s.lead, d.lead, 500),
+    // the old placeholder may be stored in an earlier save
+    text: s.text === "Our story is coming soon." ? d.text : str(s.text, d.text, 20000),
+    landscapes: photos(s.landscapes, d.landscapes),
+    works: photos(s.works, d.works),
+    motto: str(s.motto, d.motto, 200),
+    sources: str(s.sources, d.sources, 2000),
   };
 }
 
@@ -159,11 +204,8 @@ export function normalize(input) {
       tiktok: link(c.social?.tiktok),
       x: link(c.social?.x),
     },
-    story: {
-      title: str(c.story?.title, DEFAULTS.story.title, 200),
-      text: str(c.story?.text, DEFAULTS.story.text, 20000),
-    },
-    artists: section(c.artists, DEFAULTS.artists),
+    story: story(c.story),
+    artists: section(c.artists, DEFAULTS.artists, artist),
     jewelry: {
       ...section(c.jewelry, DEFAULTS.jewelry),
       soon: str(c.jewelry?.soon, DEFAULTS.jewelry.soon, 300),

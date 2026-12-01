@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Artists — Maison Colchia</title>
+<title>Artists - Maison Colchia</title>
 <meta name="description" content="Six Georgian artists represented by Maison Colchia, and the work in the collection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus+SC&family=Playfair+Display:wght@500&display=swap">
-<link rel="stylesheet" href="pages.css?v=13">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus+SC&family=Playfair+Display:wght@500&family=Cormorant+Garamond:wght@600;700&family=Karla:wght@400;700;800&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="pages.css?v=16">
 <link rel="stylesheet" href="social.css?v=2">
 </head>
 <body data-page="artists">
@@ -37,125 +37,15 @@
       </p>
       <div class="hero__meta tag" data-c="meta">
         <span><b>06</b>Artists</span>
-        <span><b>2018—2025</b>Period</span>
+        <span><b>2018-2025</b>Period</span>
         <span><b>Tbilisi</b>On view</span>
       </div>
     </div>
   </section>
 
-  <!-- One piece per row, photo alternating sides. Swap each .card__ph for an <img class="card__img"> with
-       object-fit: cover once the photography lands; --a / --b only tint the
-       placeholder and go with it. -->
+  <!-- Artist cards, filled from /api/content; they sit left and right in turn -->
   <section class="grid-section">
-    <div class="wrap grid" data-c="items">
-
-      <article class="card" style="--a:#1d1610; --b:#3b2b18">
-        <div class="card__frame">
-          <span class="tag card__no">01</span>
-          <div class="card__ph">I</div>
-        </div>
-        <div class="card__body">
-          <h2 class="card__name">Nino Beridze</h2>
-          <div class="card__rule"></div>
-          <p class="tag card__medium">Oil on canvas · 2019—2024</p>
-          <p class="card__note">
-            Large-format landscapes in which the Colchian marshland turns to
-            golden haze. Colour goes on in layers — a single canvas can take
-            her the better part of a year.
-          </p>
-          <button class="card__cta" type="button" data-view>View</button>
-        </div>
-      </article>
-
-      <article class="card" style="--a:#141a1d; --b:#2f3b43">
-        <div class="card__frame">
-          <span class="tag card__no">02</span>
-          <div class="card__ph">II</div>
-        </div>
-        <div class="card__body">
-          <h2 class="card__name">Levan Kavtaradze</h2>
-          <div class="card__rule"></div>
-          <p class="tag card__medium">Mixed media · 2021—2025</p>
-          <p class="card__note">
-            Metal leaf and pigment worked together on canvas. His series
-            "Argonauts" turns the reflection on the sea into a physical
-            surface.
-          </p>
-          <button class="card__cta" type="button" data-view>View</button>
-        </div>
-      </article>
-
-      <article class="card" style="--a:#1f140c; --b:#43291b">
-        <div class="card__frame">
-          <span class="tag card__no">03</span>
-          <div class="card__ph">III</div>
-        </div>
-        <div class="card__body">
-          <h2 class="card__name">Ana Mikeladze</h2>
-          <div class="card__rule"></div>
-          <p class="tag card__medium">Watercolour on paper · 2022—2025</p>
-          <p class="card__note">
-            Small formats, closer to diary entries than to pictures. She
-            returns to one motif again and again until the form comes apart.
-          </p>
-          <button class="card__cta" type="button" data-view>View</button>
-        </div>
-      </article>
-
-      <article class="card" style="--a:#15151d; --b:#2d2c46">
-        <div class="card__frame">
-          <span class="tag card__no">04</span>
-          <div class="card__ph">IV</div>
-        </div>
-        <div class="card__body">
-          <h2 class="card__name">Giorgi Lomidze</h2>
-          <div class="card__rule"></div>
-          <p class="tag card__medium">Acrylic on wood · 2020—2024</p>
-          <p class="card__note">
-            He works on salvaged doors and boards — the material is part of the
-            piece. The splits in the wood stay on as lines in the composition.
-          </p>
-          <button class="card__cta" type="button" data-view>View</button>
-        </div>
-      </article>
-
-      <article class="card" style="--a:#1b1914; --b:#3e3827">
-        <div class="card__frame">
-          <span class="tag card__no">05</span>
-          <div class="card__ph">V</div>
-        </div>
-        <div class="card__body">
-          <h2 class="card__name">Tamar Chkheidze</h2>
-          <div class="card__rule"></div>
-          <p class="tag card__medium">Tempera on paper · 2018—2023</p>
-          <p class="card__note">
-            She carries the technique of icon painting into contemporary
-            portraiture. For her the gold ground is a historical quotation,
-            not decoration.
-          </p>
-          <button class="card__cta" type="button" data-view>View</button>
-        </div>
-      </article>
-
-      <article class="card" style="--a:#101314; --b:#27353b">
-        <div class="card__frame">
-          <span class="tag card__no">06</span>
-          <div class="card__ph">VI</div>
-        </div>
-        <div class="card__body">
-          <h2 class="card__name">Davit Nadiradze</h2>
-          <div class="card__rule"></div>
-          <p class="tag card__medium">Charcoal on canvas · 2023—2025</p>
-          <p class="card__note">
-            The monochrome series "Birth of the Universe". He takes light out
-            of darkness — the canvas is blacked out first, then the form is
-            cleared back into it.
-          </p>
-          <button class="card__cta" type="button" data-view>View</button>
-        </div>
-      </article>
-
-    </div>
+    <div class="wrap acards" data-c="items"></div>
   </section>
 
   <section class="closing">
@@ -164,7 +54,7 @@
         <span class="tag hero__tag">Contact</span>
         <h2 data-c="closingTitle">Interested in a work?</h2>
         <p data-c="closingText">
-          Write to us for availability and prices — part of the collection is
+          Write to us for availability and prices - part of the collection is
           on permanent view.
         </p>
       </div>
@@ -181,18 +71,7 @@
   </div>
 </footer>
 
-<div class="detail" id="detail" data-open="false" role="dialog" aria-modal="true" aria-label="Work detail">
-  <button class="detail__close" type="button" aria-label="Close">&times;</button>
-  <div class="detail__sheet">
-    <div class="detail__frame"><span></span></div>
-    <div class="detail__body">
-      <strong></strong>
-      <small></small>
-    </div>
-  </div>
-</div>
-
-<script src="pages.js?v=11"></script>
+<script src="pages.js?v=13"></script>
 <script src="social.js?v=2"></script>
 </body>
 </html>

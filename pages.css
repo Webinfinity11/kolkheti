@@ -419,8 +419,174 @@ a { color: inherit; }
 
 /* ---------- Our Story ---------- */
 
+/* An editorial page of its own: Marcellus for display (the wordmark's family),
+   Cormorant Garamond for reading, centred on one axis. */
+[data-page="story"] {
+  --story-serif: "Cormorant Garamond", Georgia, serif;
+  --story-gold: #e6bc6c;
+  --story-ink: #e9e4d8;
+}
+
+[data-page="story"] .hero { text-align: center; padding-bottom: clamp(36px, 6vh, 60px); }
+[data-page="story"] .hero__tag { padding: 0; border: 0; color: var(--story-gold); font-size: 11px; letter-spacing: 0.34em; }
+[data-page="story"] .hero h1 {
+  max-width: none;
+  margin-top: 18px;
+  font: 400 clamp(46px, 8.5vw, 92px)/1.05 "Marcellus SC", Georgia, serif;
+  letter-spacing: 0.03em;
+  color: var(--story-gold);
+}
+[data-page="story"] .hero .story__lead {
+  max-width: 44ch;
+  margin: 22px auto 0;
+  font: italic 400 clamp(22px, 2.8vw, 30px)/1.45 var(--story-serif);
+  color: var(--story-ink);
+  text-wrap: balance;
+}
+[data-page="story"] .hero .story__lead::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 34px auto 0;
+  background: var(--story-gold);
+}
+
 .story { padding: 0 0 clamp(56px, 11vh, 120px); }
-.story p { max-width: 62ch; margin: 0 0 18px; font-size: 16px; line-height: 1.8; color: var(--muted); white-space: pre-line; }
+
+.story__text { max-width: 660px; margin: 0 auto; text-align: center; }
+.story__text p {
+  margin: 0 0 22px;
+  font: 500 clamp(20px, 2.2vw, 23px)/1.65 var(--story-serif);
+  color: var(--story-ink);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+/* The opening line carries more weight, the last one is the invitation */
+.story__text p:first-child { font-size: clamp(24px, 3vw, 31px); line-height: 1.45; text-wrap: balance; }
+.story__text p:last-child:not(:first-child) {
+  margin: 44px 0 0;
+  padding: 34px 0;
+  border-block: 1px solid rgba(230, 188, 108, 0.35);
+  font: italic 500 clamp(22px, 2.7vw, 28px)/1.55 var(--story-serif);
+  color: var(--story-gold);
+  text-wrap: balance;
+}
+
+.story [hidden], .hero [hidden] { display: none; }
+.story figure { margin: 0; }
+.story img { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--surface); }
+.story figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font: italic 500 17px/1.35 var(--story-serif);
+  color: #b9b2a2;
+  text-wrap: balance;
+}
+
+.story__land { display: grid; gap: 22px; margin-top: clamp(48px, 9vh, 88px); }
+@media (min-width: 640px) { .story__land { grid-template-columns: 1fr 1fr; } }
+
+/* Columns keep every work uncropped at its own proportions */
+.story__art { columns: 2; column-gap: clamp(12px, 2.4vw, 22px); margin-top: clamp(34px, 6vh, 56px); }
+.story__art figure { break-inside: avoid; margin-bottom: 30px; }
+@media (min-width: 760px) { .story__art { columns: 3; } }
+
+.story__end { margin-top: clamp(30px, 6vh, 64px); padding-top: clamp(40px, 7vh, 64px); border-top: 1px solid var(--line); text-align: center; }
+.story__motto { margin: 0 0 38px; font: 400 clamp(28px, 4.4vw, 46px)/1.35 "Marcellus SC", Georgia, serif; color: var(--story-gold, #e6bc6c); text-wrap: balance; }
+.story__script { margin: 0 0 18px; font: 400 15px/1.9 "Noto Serif Georgian", serif; letter-spacing: 0.06em; color: #a39d8f; overflow-wrap: anywhere; }
+.story__script span { display: block; margin-bottom: 2px; font: 400 12px/1.8 "Marcellus", Georgia, serif; letter-spacing: 0.3em; text-transform: uppercase; color: var(--story-gold); }
+.story__sources { max-width: 62ch; margin: 36px auto 0; font: italic 400 15px/1.55 var(--story-serif); color: var(--muted); }
+
+/* ---------- Artist cards ----------
+   A cream card laid slightly askew on the dark page, alternating left and
+   right. The tilt uses `rotate`, leaving `transform` to hover and reveal. */
+.acards { display: flex; flex-direction: column; gap: clamp(38px, 7vh, 72px); }
+
+.acard {
+  --ink: #1c1a16;
+  --brass: #b8964a;
+  --rule: #e4dcc4;
+  width: min(100%, 760px);
+  align-self: flex-start;
+  padding: clamp(16px, 2.6vw, 24px);
+  border-radius: 18px;
+  background: #fbf8f0;
+  color: var(--ink);
+  font-family: "Karla", "Inter", sans-serif;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  rotate: -1.8deg;
+  transition: transform 0.55s var(--ease), opacity 0.8s ease, rotate 0.55s var(--ease);
+}
+.acard:nth-child(even) { align-self: flex-end; rotate: 1.8deg; }
+.acard[data-video] { cursor: pointer; }
+.acard:hover { rotate: 0deg; transform: translateY(-4px); }
+.acard.will-reveal { opacity: 0; transform: translateY(24px); }
+
+.acard__head { display: flex; align-items: center; gap: 12px; min-height: 42px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+.acard__brand { margin-right: auto; font: 700 17px/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
+.acard__kind { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #6f685a; text-align: right; }
+.acard__go {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--brass);
+  border-radius: 50%;
+  background: #121214;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.acard__top { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: clamp(14px, 2vw, 22px); align-items: start; padding: 14px 0; }
+.acard__photo { position: relative; aspect-ratio: 150 / 272; background: #1b1914; }
+.acard__photo img, .acard__photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.acard__photo > span { position: absolute; inset: 0; display: grid; place-content: center; font: 600 56px/1 "Cormorant Garamond", Georgia, serif; color: var(--brass); }
+.acard__watch {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 11px 16px;
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  background: #121214;
+  color: #fff;
+  font: 700 12px/1 "Karla", sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.acard__watch b { margin-right: 5px; color: #e6bc6c; }
+
+.acard__info h2 { margin: 0; font: 700 clamp(25px, 3.4vw, 32px)/1.15 "Cormorant Garamond", Georgia, serif; }
+.acard__role { margin: 4px 0 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
+.acard dl { margin: 0; }
+.acard dl div { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px dotted var(--rule); }
+.acard dl div:last-child { border-bottom: 0; }
+.acard dt { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+.acard dd { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+
+.acard__q { margin: 0; padding: 14px 0 0; list-style: none; counter-reset: q; border-top: 1px solid var(--rule); }
+.acard__q li { counter-increment: q; display: flex; align-items: flex-end; gap: 10px; margin-top: 8px; font: 600 20px/1.25 "Caveat", cursive; }
+.acard__q li::before { content: counter(q) "."; align-self: flex-start; color: var(--brass); }
+.acard__q i { flex: 1; min-width: 36px; margin-bottom: 4px; border-bottom: 1px solid #c9c1ab; }
+
+@media (max-width: 560px) {
+  .acard, .acard:nth-child(even) { rotate: 0deg; }
+  .acard__kind { font-size: 9px; }
+  .acard__brand { font-size: 13px; }
+  .acard__top { grid-template-columns: 1fr; }
+  .acard__photo { width: min(100%, 230px); margin-inline: auto; }
+}
+
+/* The large video view */
+.viewer { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #0b0b0c; }
+.viewer__in { max-width: var(--measure); margin: 0 auto; padding: 24px var(--gutter) 32px; }
+.viewer__back { padding: 11px 18px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: 700 13px/1 var(--font); cursor: pointer; }
+.viewer h2 { margin: 22px 0 0; font: 400 clamp(28px, 4.5vw, 44px)/1.2 "Marcellus SC", Georgia, serif; color: #e6bc6c; }
+.viewer h2::after { content: ""; display: block; width: 52px; height: 2px; margin-top: 12px; background: #e6bc6c; }
+.viewer__stage { margin-top: 20px; }
+.viewer video { display: block; width: 100%; max-height: calc(100vh - 220px); min-height: 280px; background: #000; border-radius: 10px; }
 
 /* ---------- Detail sheet ----------
    What the pill opens today. Swap the button for a link to a real per-work

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin — Maison Colchia</title>
+<title>Admin - Maison Colchia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Georgian:wght@400;500;600;700&display=swap">
@@ -75,6 +75,17 @@
   .item-head { display: flex; align-items: center; gap: 6px; }
   .item-head b { margin-right: auto; color: var(--gold); font-size: 12px; letter-spacing: .1em; }
 
+  .video-box { margin-top: 14px; display: grid; gap: 8px; justify-items: start; }
+  .video-box video { width: 100%; max-height: 240px; background: #000; border-radius: 10px; }
+
+  /* Our Story photos: shown whole, as they appear on the page */
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .shot { display: grid; gap: 8px; align-content: start; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .shot .pic { aspect-ratio: 1; background: var(--surface-2); }
+  .shot .pic img { object-fit: contain; }
+  .shot textarea { min-height: 62px; }
+  .shot .item-head [data-del] { margin-left: auto; }
+
   /* Sign-ups */
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -133,11 +144,12 @@
   let dirty = false;
   let tab = "artists";
   let signups = null;
+  let uploading = 0; // videos still on their way
 
   async function api(path, opts = {}) {
     const res = await fetch(path, { credentials: "same-origin", ...opts });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 && path !== "/api/admin/login") { showLogin(); throw new Error("სესია ამოიწურა — შედით თავიდან"); }
+    if (res.status === 401 && path !== "/api/admin/login") { showLogin(); throw new Error("სესია ამოიწურა - შედით თავიდან"); }
     if (!res.ok) throw new Error(data.error || "შეცდომა");
     return data;
   }
@@ -174,15 +186,16 @@
 
   $("#save").addEventListener("click", async () => {
     const btn = $("#save");
+    if (uploading) return status("დაელოდეთ ვიდეოს ატვირთვას", "err");
     btn.disabled = true; status("ინახება…");
     try {
       content = await api("/api/admin/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(content) });
-      dirty = false; status("შენახულია ✓ — საიტზე რამდენიმე წამში გამოჩნდება", "ok");
+      dirty = false; status("შენახულია ✓ - საიტზე რამდენიმე წამში გამოჩნდება", "ok");
     } catch (err) { status(err.message, "err"); }
     finally { btn.disabled = false; }
   });
 
-  window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", (e) => { if (dirty || uploading) { e.preventDefault(); e.returnValue = ""; } });
 
   // ---------- Tabs ----------
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
@@ -255,13 +268,98 @@
     view.querySelectorAll("#meta [data-i]").forEach((row) => bind(row, s.meta[row.dataset.i]));
     view.querySelectorAll(".item").forEach((row) => wireItem(row, s));
     $("#add", view).addEventListener("click", () => {
-      s.items.push({ name: "", medium: "", note: "", image: "", a: "#1b1914", b: "#3e3827" });
+      s.items.push(name === "artists"
+        ? { name: "", role: "Painter", born: "", lives: "", education: "", style: "", shows: "", prize: "", note: "", image: "", video: "",
+            questions: QUESTIONS, a: "#1b1914", b: "#3e3827" }
+        : { name: "", medium: "", note: "", image: "", a: "#1b1914", b: "#3e3827" });
       touch(); renderSection(name);
       view.querySelector(".item:last-of-type input")?.focus();
     });
   }
 
+  const QUESTIONS = [
+    "If you could paint only one thing for the rest of your life, what would it be, and why?",
+    "If your painting could speak one sentence, what would it say?",
+    "Who are you, in three words?",
+  ].join("\n");
+
+  const artistFields = (it) => `
+        ${field("სახელი", "name", it.name)}
+        ${field("პროფესია (მაგ. Painter)", "role", it.role)}
+        <div class="grid2">
+          ${field("Born - დაბადება", "born", it.born)}
+          ${field("Lives - ცხოვრობს", "lives", it.lives)}
+          ${field("Educ - განათლება", "education", it.education)}
+          ${field("Style - სტილი", "style", it.style)}
+          ${field("Shows - გამოფენები", "shows", it.shows)}
+          ${field("Prize - ჯილდო", "prize", it.prize)}
+        </div>
+        ${field("About - დამატებითი აღწერა (არასავალდებულო)", "note", it.note, true)}
+        ${field("კითხვები (თითო ხაზზე ერთი)", "questions", it.questions, true)}`;
+
+  const videoHtml = (it) => `
+        <div class="video-box">
+          ${it.video ? `<video src="${esc(it.video)}" controls preload="metadata"></video>` : ""}
+          <label class="btn btn--sm">${it.video ? "ვიდეოს შეცვლა" : "ვიდეოს ატვირთვა"}<input type="file" accept="video/mp4,video/webm,video/quicktime" hidden data-video></label>
+          ${it.video ? `<button class="btn btn--sm btn--danger" type="button" data-novideo>ვიდეოს მოშლა</button>` : ""}
+          <p class="status" data-vstatus>ატვირთვისას ავტომატურად იკუმშება. MP4 რეკომენდებულია, მაქს. 500 MB</p>
+        </div>`;
+
+  // Videos are re-encoded in the browser before upload: H.264 MP4, at most
+  // 1280px on the long side. If this browser cannot do it without losing the
+  // picture or the sound, or it would not save anything, the original goes up.
+  async function compressVideo(file, onProgress) {
+    try {
+      const M = await import("/assets/mediabunny.js");
+      const input = new M.Input({ formats: M.ALL_FORMATS, source: new M.BlobSource(file) });
+      const track = await input.getPrimaryVideoTrack();
+      const w = await track.getDisplayWidth(), h = await track.getDisplayHeight();
+      const video = { codec: "avc", bitrate: 1_500_000, forceTranscode: true };
+      if (Math.max(w, h) > 1280) video[w > h ? "width" : "height"] = 1280;
+      const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: "in-memory" }), target: new M.BufferTarget() });
+      const job = await M.Conversion.init({ input, output, video, audio: { codec: "aac", bitrate: 96_000 } });
+      const lost = job.discardedTracks.some((d) => d.track.type === "video" || d.track.type === "audio");
+      if (!job.isValid || lost) return file;
+      job.onProgress = onProgress;
+      await job.execute();
+      const small = new File([output.target.buffer], "video.mp4", { type: "video/mp4" });
+      return small.size < file.size ? small : file;
+    } catch (err) {
+      console.warn("Video not compressed:", err);
+      return file;
+    }
+  }
+
+  const mb = (n) => (n / 1048576).toFixed(1) + " MB";
+
+  async function sendVideo(file, row, it) {
+    const st = $("[data-vstatus]", row);
+    st.className = "status"; st.textContent = "მუშავდება…";
+    uploading++;
+    try {
+      const original = file.size;
+      file = await compressVideo(file, (p) => { st.textContent = `იკუმშება… ${Math.round(p * 100)}%`; });
+      const size = file.size < original ? `${mb(original)} → ${mb(file.size)}` : `${mb(original)}, შეუკუმშავად`;
+      st.textContent = `იტვირთება… 0% (${size})`;
+      const { upload: put } = await import("/assets/blob-client.js");
+      const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const blob = await put(`videos/${Date.now()}.${ext}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/video",
+        contentType: file.type || "video/mp4",
+        multipart: true,
+        onUploadProgress: ({ percentage }) => { st.textContent = `იტვირთება… ${Math.round(percentage)}% (${size})`; },
+      });
+      it.video = blob.url; touch();
+      if (tab === "artists") renderSection(tab);
+      status(`ვიდეო აიტვირთა (${size}) - დააჭირეთ „შენახვას“`, "ok");
+    } catch (err) {
+      st.className = "status err"; st.textContent = "ვიდეო ვერ აიტვირთა: " + err.message;
+    } finally { uploading--; }
+  }
+
   function itemHtml(it, i, n) {
+    const isArtist = tab === "artists";
     return `<div class="item" data-i="${i}" style="--a:${esc(it.a)};--b:${esc(it.b)}">
       <div>
         <div class="pic">${it.image ? `<img src="${esc(it.image)}" alt="">` : (ROMAN[i] || i + 1)}</div>
@@ -269,8 +367,9 @@
           <label class="btn btn--sm">${it.image ? "ფოტოს შეცვლა" : "ფოტოს ატვირთვა"}<input type="file" accept="image/*" hidden data-upload></label>
           ${it.image ? `<button class="btn btn--sm btn--danger" type="button" data-noimg>მოშლა</button>` : ""}
         </div>
-        ${it.image ? "" : `<div class="colors">ფერები <input type="color" data-color="a" value="${esc(it.a)}"><input type="color" data-color="b" value="${esc(it.b)}"></div>`}
+        ${it.image || isArtist ? "" : `<div class="colors">ფერები <input type="color" data-color="a" value="${esc(it.a)}"><input type="color" data-color="b" value="${esc(it.b)}"></div>`}
         <p class="status" data-upstatus></p>
+        ${isArtist ? videoHtml(it) : ""}
       </div>
       <div class="item-fields">
         <div class="item-head"><b>${String(i + 1).padStart(2, "0")}</b>
@@ -278,9 +377,10 @@
           <button class="btn btn--sm" type="button" data-move="1" ${i === n - 1 ? "disabled" : ""} aria-label="ქვემოთ">↓</button>
           <button class="btn btn--sm btn--danger" type="button" data-del>წაშლა</button>
         </div>
+        ${isArtist ? artistFields(it) : `
         ${field("სახელი", "name", it.name)}
         ${field("ტექნიკა / მასალა · წლები", "medium", it.medium)}
-        ${field("აღწერა", "note", it.note, true)}
+        ${field("აღწერა", "note", it.note, true)}`}
       </div>
     </div>`;
   }
@@ -302,6 +402,10 @@
       const j = i + Number(b.dataset.move);
       [s.items[i], s.items[j]] = [s.items[j], s.items[i]]; touch(); again();
     }));
+    $("[data-novideo]", row)?.addEventListener("click", () => { it.video = ""; touch(); again(); });
+    $("[data-video]", row)?.addEventListener("change", (e) => {
+      if (e.target.files[0]) sendVideo(e.target.files[0], row, it);
+    });
     $("[data-noimg]", row)?.addEventListener("click", () => { it.image = ""; touch(); again(); });
     $("[data-upload]", row).addEventListener("change", async (e) => {
       const file = e.target.files[0];
@@ -320,7 +424,7 @@
   // browser, which keeps uploads small and the site fast.
   async function shrink(file) {
     const MAX = 2000;
-    const bmp = await createImageBitmap(file).catch(() => { throw new Error("ფაილი ვერ წავიკითხე — აირჩიეთ JPG/PNG/WebP"); });
+    const bmp = await createImageBitmap(file).catch(() => { throw new Error("ფაილი ვერ წავიკითხე - აირჩიეთ JPG/PNG/WebP"); });
     const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -331,14 +435,96 @@
   }
 
   // ---------- Our Story ----------
+  const GALLERIES = [
+    ["landscapes", "ზედა დიდი ფოტოები (ორი გვერდიგვერდ)"],
+    ["works", "ნამუშევრების გალერეა"],
+  ];
+
+  async function upload(file) {
+    const blob = await shrink(file);
+    const { url } = await api("/api/admin/upload", { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Image-Type": blob.type }, body: blob });
+    return url;
+  }
+
+  function shotHtml(p, i, n) {
+    return `<div class="shot" data-i="${i}">
+      <div class="pic">${p.image ? `<img src="${esc(p.image)}" alt="">` : "ფოტო არ არის"}</div>
+      <textarea data-k="caption" placeholder="წარწერა ფოტოს ქვეშ" aria-label="წარწერა">${esc(p.caption)}</textarea>
+      <div class="item-head">
+        <button class="btn btn--sm" type="button" data-move="-1" ${i === 0 ? "disabled" : ""} aria-label="წინ">←</button>
+        <button class="btn btn--sm" type="button" data-move="1" ${i === n - 1 ? "disabled" : ""} aria-label="უკან">→</button>
+        <button class="btn btn--sm btn--danger" type="button" data-del>წაშლა</button>
+      </div>
+      <label class="btn btn--sm">ფოტოს შეცვლა<input type="file" accept="image/*" hidden data-replace></label>
+    </div>`;
+  }
+
   function renderStory() {
-    $("#view").innerHTML = `
+    const s = content.story;
+    const view = $("#view");
+    view.innerHTML = `
       <div class="panel" id="story">
-        <h2>Our Story გვერდი</h2>
-        ${field("სათაური", "title", content.story.title)}
-        <label class="f" style="margin-top:14px"><span>ტექსტი (აბზაცები ცარიელი ხაზით გამოყავით)</span><textarea data-k="text" style="min-height:320px">${esc(content.story.text)}</textarea></label>
+        <h2>Our Story - ტექსტები</h2>
+        <div class="grid2">
+          ${field("ზედა წარწერა", "tag", s.tag)}
+          ${field("სათაური", "title", s.title)}
+          <div class="full">${field("ქვესათაური (ოქროსფერი)", "lead", s.lead, true)}</div>
+          <label class="f full"><span>ძირითადი ტექსტი (აბზაცები ცარიელი ხაზით გამოყავით; ბოლო აბზაცი გამოკვეთილად ჩანს)</span><textarea data-k="text" style="min-height:320px">${esc(s.text)}</textarea></label>
+        </div>
+      </div>
+      ${GALLERIES.map(([key, label]) => `<div class="panel" data-gallery="${key}">
+        <div class="toolbar"><h2 class="grow" style="margin:0">${label} (${s[key].length})</h2>
+          <span class="status" data-upstatus></span>
+          <label class="btn btn--sm">+ ფოტოების დამატება<input type="file" accept="image/*" multiple hidden data-add></label></div>
+        <div class="shots">${s[key].map((p, i) => shotHtml(p, i, s[key].length)).join("")}</div>
+      </div>`).join("")}
+      <div class="panel" id="storyEnd">
+        <h2>გვერდის ბოლო</h2>
+        ${field("დევიზი", "motto", s.motto)}
+        <div style="margin-top:14px">${field("წყაროები", "sources", s.sources, true)}</div>
       </div>`;
-    bind($("#story"), content.story);
+
+    bind($("#story"), s);
+    bind($("#storyEnd"), s);
+
+    view.querySelectorAll("[data-gallery]").forEach((panel) => {
+      const list = s[panel.dataset.gallery];
+      const again = () => { if (tab === "story") renderStory(); };
+      const st = $("[data-upstatus]", panel);
+      // Redraw even after a failure, so photos already uploaded show up
+      const busy = async (job) => {
+        st.className = "status"; st.textContent = "იტვირთება…";
+        try { await job(); touch(); again(); }
+        catch (err) { again(); status(err.message, "err"); }
+      };
+
+      $("[data-add]", panel).addEventListener("change", (e) => {
+        const files = [...e.target.files];
+        if (!files.length) return;
+        busy(async () => {
+          // One at a time, keeping the order they were picked in
+          for (const file of files) { list.push({ image: await upload(file), caption: "" }); touch(); }
+        });
+      });
+
+      panel.querySelectorAll(".shot").forEach((row) => {
+        const i = Number(row.dataset.i);
+        const p = list[i];
+        bind(row, p);
+        $("[data-del]", row).addEventListener("click", () => {
+          if (!confirm("წავშალოთ ეს ფოტო?")) return;
+          list.splice(list.indexOf(p), 1); touch(); again();
+        });
+        row.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
+          const j = i + Number(b.dataset.move);
+          [list[i], list[j]] = [list[j], list[i]]; touch(); again();
+        }));
+        $("[data-replace]", row).addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (file) busy(async () => { p.image = await upload(file); });
+        });
+      });
+    });
   }
 
   // ---------- Texts & contact ----------
@@ -361,14 +547,14 @@
         </div>
       </div>
       <div class="panel">
-        <h2>მთავარი გვერდი — „Next Exhibition“ ღილაკი</h2>
+        <h2>მთავარი გვერდი - „Next Exhibition“ ღილაკი</h2>
         <div class="grid2" id="button">
           <label class="f"><span>გამოფენის თარიღი (საიტი დარჩენილ დღეებს თვითონ ითვლის)</span><input type="date" data-k="exhibitionDate" value="${esc(content.home.exhibitionDate)}"></label>
           ${field("მისამართი", "exhibitionAddress", content.home.exhibitionAddress)}
         </div>
       </div>
       <div class="panel">
-        <h2>მთავარი გვერდი — „Next Exhibition“ ფანჯარა</h2>
+        <h2>მთავარი გვერდი - „Next Exhibition“ ფანჯარა</h2>
         <div class="grid2" id="home">
           ${field("სათაური", "signupTitle", content.home.signupTitle)}
           <div class="full">${field("ტექსტი", "signupLead", content.home.signupLead, true)}</div>
@@ -401,7 +587,7 @@
         ${signups.length ? `<table>
           <thead><tr><th>სახელი</th><th>ელ-ფოსტა</th><th>თარიღი</th><th></th></tr></thead>
           <tbody>${signups.map((s, i) => `<tr>
-            <td>${esc(s.name) || '<span class="status">—</span>'}</td>
+            <td>${esc(s.name) || '<span class="status">-</span>'}</td>
             <td><a href="mailto:${esc(s.email)}" style="color:var(--gold)">${esc(s.email)}</a></td>
             <td class="when">${fmt(s.at)}</td>
             <td><button class="btn btn--sm btn--danger" type="button" data-rm="${i}">წაშლა</button></td>
