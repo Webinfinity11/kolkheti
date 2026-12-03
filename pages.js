@@ -117,9 +117,9 @@
     const list = shots(it);
     box.innerHTML = `
       <h1>${esc(it.name)}</h1>
-      ${it.video ? `<section><h2>Video</h2><video class="apage__video" src="${esc(it.video)}${it.image ? `" poster="${esc(it.image)}` : "#t=0.1"}" controls playsinline preload="metadata"></video></section>` : ""}
       ${list.length ? `<section><h2>Gallery</h2><div class="apage__gallery">${list.map((p) =>
-        `<figure><button type="button" data-zoom="${esc(p.image)}"><img src="${esc(p.image)}" alt="${esc(p.caption || it.name)}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ""} loading="lazy" decoding="async"></button>${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}</div></section>` : ""}`;
+        `<figure><button type="button" data-zoom="${esc(p.image)}"><img src="${esc(p.image)}" alt="${esc(p.caption || it.name)}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ""} loading="lazy" decoding="async"></button>${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}</div></section>` : ""}
+      ${it.video ? `<section><h2>Video</h2><video class="apage__video" src="${esc(it.video)}${it.image ? `" poster="${esc(it.image)}` : "#t=0.1"}" controls playsinline preload="metadata"></video></section>` : ""}`;
     document.title = `${it.name} - Maison Colchia`;
   }
 
