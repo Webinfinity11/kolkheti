@@ -86,6 +86,21 @@
   .shot textarea { min-height: 62px; }
   .shot .item-head [data-del] { margin-left: auto; }
 
+  .a-gallery { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .a-gallery .toolbar { margin-bottom: 10px; }
+  .a-gallery .shots { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+
+  .rows { display: grid; gap: 8px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .rows .toolbar { margin-bottom: 2px; }
+  .row { display: grid; gap: 6px; align-items: start; min-width: 0; }
+  .row--field { grid-template-columns: 130px minmax(0, 1fr) auto; }
+  .row--field textarea { min-height: 39px; field-sizing: content; }
+  .row--qa { grid-template-columns: minmax(0, 1fr) auto; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .row--qa textarea { grid-column: 1 / -1; min-height: 62px; }
+  .row-tools { display: flex; gap: 4px; }
+  .row-tools .btn { min-width: 32px; height: 39px; }
+  .item > div { min-width: 0; }
+
   /* Sign-ups */
   table { width: 100%; border-collapse: collapse; }
   th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -96,7 +111,9 @@
 
   @media (max-width: 700px) {
     .grid2, .grid3 { grid-template-columns: 1fr; }
-    .item { grid-template-columns: 1fr; }
+    .row--field { grid-template-columns: minmax(0, 1fr) auto; }
+    .row--field textarea { grid-column: 1 / -1; grid-row: 2; }
+    .item { grid-template-columns: minmax(0, 1fr); }
     .pic { max-width: 260px; }
     td.when { white-space: normal; }
   }
@@ -269,33 +286,72 @@
     view.querySelectorAll(".item").forEach((row) => wireItem(row, s));
     $("#add", view).addEventListener("click", () => {
       s.items.push(name === "artists"
-        ? { name: "", role: "Painter", born: "", lives: "", education: "", style: "", shows: "", prize: "", note: "", image: "", video: "",
-            questions: QUESTIONS, a: "#1b1914", b: "#3e3827" }
+        ? { name: "", role: "Painter", fields: FIELDS.map((label) => ({ label, value: "" })),
+            qa: QUESTIONS.map((q) => ({ q, a: "" })), image: "", video: "", gallery: [], a: "#1b1914", b: "#3e3827" }
         : { name: "", medium: "", note: "", image: "", a: "#1b1914", b: "#3e3827" });
       touch(); renderSection(name);
       view.querySelector(".item:last-of-type input")?.focus();
     });
   }
 
+  const FIELDS = ["Born", "Lives", "Educ", "Style", "Shows", "Prize"];
   const QUESTIONS = [
     "If you could paint only one thing for the rest of your life, what would it be, and why?",
     "If your painting could speak one sentence, what would it say?",
     "Who are you, in three words?",
-  ].join("\n");
+  ];
+
+  const rowTools = (i, n) => `<div class="row-tools">
+      <button class="btn btn--sm" type="button" data-rowmove="-1" ${i === 0 ? "disabled" : ""} aria-label="ზემოთ">↑</button>
+      <button class="btn btn--sm" type="button" data-rowmove="1" ${i === n - 1 ? "disabled" : ""} aria-label="ქვემოთ">↓</button>
+      <button class="btn btn--sm btn--danger" type="button" data-rowdel aria-label="წაშლა">✕</button>
+    </div>`;
 
   const artistFields = (it) => `
         ${field("სახელი", "name", it.name)}
         ${field("პროფესია (მაგ. Painter)", "role", it.role)}
-        <div class="grid2">
-          ${field("Born - დაბადება", "born", it.born)}
-          ${field("Lives - ცხოვრობს", "lives", it.lives)}
-          ${field("Educ - განათლება", "education", it.education)}
-          ${field("Style - სტილი", "style", it.style)}
-          ${field("Shows - გამოფენები", "shows", it.shows)}
-          ${field("Prize - ჯილდო", "prize", it.prize)}
+        <div class="rows">
+          <div class="toolbar"><b class="grow">ველები ბარათზე (${it.fields.length})</b>
+            <button class="btn btn--sm" type="button" data-rowadd="fields">+ ველის დამატება</button></div>
+          ${it.fields.map((f, i) => `<div class="row row--field" data-list="fields" data-n="${i}">
+            <input type="text" data-r="label" value="${esc(f.label)}" placeholder="სახელი (მაგ. Prize)" aria-label="ველის სახელი">
+            <textarea data-r="value" rows="2" placeholder="ტექსტი (ცარიელი ველი ბარათზე არ ჩანს)" aria-label="ველის ტექსტი">${esc(f.value)}</textarea>
+            ${rowTools(i, it.fields.length)}
+          </div>`).join("")}
         </div>
-        ${field("About - დამატებითი აღწერა (არასავალდებულო)", "note", it.note, true)}
-        ${field("კითხვები (თითო ხაზზე ერთი)", "questions", it.questions, true)}`;
+        <div class="rows">
+          <div class="toolbar"><b class="grow">კითხვები და პასუხები (${it.qa.length})</b>
+            <button class="btn btn--sm" type="button" data-rowadd="qa">+ კითხვის დამატება</button></div>
+          ${it.qa.map((x, i) => `<div class="row row--qa" data-list="qa" data-n="${i}">
+            <input type="text" data-r="q" value="${esc(x.q)}" placeholder="კითხვა" aria-label="კითხვა">
+            ${rowTools(i, it.qa.length)}
+            <textarea data-r="a" placeholder="პასუხი (თუ ცარიელია, ბარათზე ხაზი დარჩება)" aria-label="პასუხი">${esc(x.a)}</textarea>
+          </div>`).join("")}
+        </div>`;
+
+  // The card's free lists: type into a row, add one, move it, remove it
+  function wireRows(root, it, again) {
+    root.querySelectorAll(".row").forEach((row) => {
+      const list = it[row.dataset.list];
+      const i = Number(row.dataset.n);
+      row.querySelectorAll("[data-r]").forEach((el) => el.addEventListener("input", () => { list[i][el.dataset.r] = el.value; touch(); }));
+      row.querySelectorAll("[data-rowmove]").forEach((b) => b.addEventListener("click", () => {
+        const j = i + Number(b.dataset.rowmove);
+        [list[i], list[j]] = [list[j], list[i]]; touch(); again();
+      }));
+      $("[data-rowdel]", row).addEventListener("click", () => {
+        const filled = list[i].value || list[i].a;
+        if (filled && !confirm("წავშალოთ?")) return;
+        list.splice(i, 1); touch(); again();
+      });
+    });
+    root.querySelectorAll("[data-rowadd]").forEach((b) => b.addEventListener("click", () => {
+      const key = b.dataset.rowadd;
+      it[key].push(key === "qa" ? { q: "", a: "" } : { label: "", value: "" });
+      touch(); again();
+      document.querySelector(`.item[data-i="${root.dataset.i}"] .row[data-list="${key}"][data-n="${it[key].length - 1}"] input`)?.focus();
+    }));
+  }
 
   const videoHtml = (it) => `
         <div class="video-box">
@@ -358,6 +414,56 @@
     } finally { uploading--; }
   }
 
+  const galleryHtml = (it) => {
+    const list = it.gallery || [];
+    return `<div class="a-gallery">
+      <div class="toolbar"><b class="grow">გალერეა (${list.length})</b>
+        <span class="status" data-gstatus></span>
+        <label class="btn btn--sm">+ ფოტოების დამატება<input type="file" accept="image/*" multiple hidden data-gadd></label></div>
+      <div class="shots">${list.map((p, i) => shotHtml(p, i, list.length)).join("")}</div>
+    </div>`;
+  };
+
+  // Add, caption, reorder, replace and delete the photos of one gallery
+  function wireShots(panel, list, st, again) {
+    // Redraw even after a failure, so photos already uploaded show up
+    const busy = async (job) => {
+      st.className = "status"; st.textContent = "იტვირთება…";
+      uploading++;
+      try { await job(); touch(); again(); }
+      catch (err) { again(); status(err.message, "err"); }
+      finally { uploading--; }
+    };
+    $("[data-gadd]", panel).addEventListener("change", (e) => {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      busy(async () => {
+        // One at a time, keeping the order they were picked in
+        for (const [n, file] of files.entries()) {
+          st.textContent = `იტვირთება… ${n + 1}/${files.length}`;
+          list.push({ ...(await upload(file)), caption: "" }); touch();
+        }
+      });
+    });
+    panel.querySelectorAll(".shot").forEach((row) => {
+      const i = Number(row.dataset.i);
+      const p = list[i];
+      bind(row, p);
+      $("[data-del]", row).addEventListener("click", () => {
+        if (!confirm("წავშალოთ ეს ფოტო?")) return;
+        list.splice(list.indexOf(p), 1); touch(); again();
+      });
+      row.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
+        const j = i + Number(b.dataset.move);
+        [list[i], list[j]] = [list[j], list[i]]; touch(); again();
+      }));
+      $("[data-replace]", row).addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) busy(async () => { Object.assign(p, await upload(file)); });
+      });
+    });
+  }
+
   function itemHtml(it, i, n) {
     const isArtist = tab === "artists";
     return `<div class="item" data-i="${i}" style="--a:${esc(it.a)};--b:${esc(it.b)}">
@@ -369,7 +475,7 @@
         </div>
         ${it.image || isArtist ? "" : `<div class="colors">ფერები <input type="color" data-color="a" value="${esc(it.a)}"><input type="color" data-color="b" value="${esc(it.b)}"></div>`}
         <p class="status" data-upstatus></p>
-        ${isArtist ? videoHtml(it) : ""}
+${isArtist ? videoHtml(it) : ""}
       </div>
       <div class="item-fields">
         <div class="item-head"><b>${String(i + 1).padStart(2, "0")}</b>
@@ -377,7 +483,7 @@
           <button class="btn btn--sm" type="button" data-move="1" ${i === n - 1 ? "disabled" : ""} aria-label="ქვემოთ">↓</button>
           <button class="btn btn--sm btn--danger" type="button" data-del>წაშლა</button>
         </div>
-        ${isArtist ? artistFields(it) : `
+        ${isArtist ? artistFields(it) + galleryHtml(it) : `
         ${field("სახელი", "name", it.name)}
         ${field("ტექნიკა / მასალა · წლები", "medium", it.medium)}
         ${field("აღწერა", "note", it.note, true)}`}
@@ -388,17 +494,22 @@
   function wireItem(row, s) {
     const i = Number(row.dataset.i);
     const it = s.items[i];
-    bind($(".item-fields", row), it);
+    // The gallery sits inside the item; its inputs are bound to its own photos
+    const gallery = $(".a-gallery", row);
+    row.querySelectorAll(".item-fields [data-k]").forEach((el) => {
+      if (!el.closest(".a-gallery")) el.addEventListener("input", () => { it[el.dataset.k] = el.value; touch(); });
+    });
     const again = () => renderSection(tab);
+    if (tab === "artists") wireRows(row, it, again);
 
     row.querySelectorAll("[data-color]").forEach((inp) => inp.addEventListener("input", () => {
       it[inp.dataset.color] = inp.value; row.style.setProperty("--" + inp.dataset.color, inp.value); touch();
     }));
-    $("[data-del]", row).addEventListener("click", () => {
+    $(".item-fields > .item-head [data-del]", row).addEventListener("click", () => {
       if (!confirm(`წავშალოთ „${it.name || "ჩანაწერი"}“?`)) return;
       s.items.splice(i, 1); touch(); again();
     });
-    row.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
+    row.querySelectorAll(".item-fields > .item-head [data-move]").forEach((b) => b.addEventListener("click", () => {
       const j = i + Number(b.dataset.move);
       [s.items[i], s.items[j]] = [s.items[j], s.items[i]]; touch(); again();
     }));
@@ -406,6 +517,7 @@
     $("[data-video]", row)?.addEventListener("change", (e) => {
       if (e.target.files[0]) sendVideo(e.target.files[0], row, it);
     });
+    if (gallery) wireShots(gallery, (it.gallery ||= []), $("[data-gstatus]", gallery), () => { if (tab === "artists") again(); });
     $("[data-noimg]", row)?.addEventListener("click", () => { it.image = ""; touch(); again(); });
     $("[data-upload]", row).addEventListener("change", async (e) => {
       const file = e.target.files[0];
@@ -429,9 +541,9 @@
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-    const out = await new Promise((r) => c.toBlob(r, "image/webp", 0.86));
-    if (out && out.type === "image/webp") return out;
-    return await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+    let out = await new Promise((r) => c.toBlob(r, "image/webp", 0.86));
+    if (!out || out.type !== "image/webp") out = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.88));
+    return Object.assign(out, { w: c.width, h: c.height });
   }
 
   // ---------- Our Story ----------
@@ -443,7 +555,7 @@
   async function upload(file) {
     const blob = await shrink(file);
     const { url } = await api("/api/admin/upload", { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Image-Type": blob.type }, body: blob });
-    return url;
+    return { image: url, w: blob.w, h: blob.h };
   }
 
   function shotHtml(p, i, n) {
@@ -475,7 +587,7 @@
       ${GALLERIES.map(([key, label]) => `<div class="panel" data-gallery="${key}">
         <div class="toolbar"><h2 class="grow" style="margin:0">${label} (${s[key].length})</h2>
           <span class="status" data-upstatus></span>
-          <label class="btn btn--sm">+ ფოტოების დამატება<input type="file" accept="image/*" multiple hidden data-add></label></div>
+          <label class="btn btn--sm">+ ფოტოების დამატება<input type="file" accept="image/*" multiple hidden data-gadd></label></div>
         <div class="shots">${s[key].map((p, i) => shotHtml(p, i, s[key].length)).join("")}</div>
       </div>`).join("")}
       <div class="panel" id="storyEnd">
@@ -488,42 +600,7 @@
     bind($("#storyEnd"), s);
 
     view.querySelectorAll("[data-gallery]").forEach((panel) => {
-      const list = s[panel.dataset.gallery];
-      const again = () => { if (tab === "story") renderStory(); };
-      const st = $("[data-upstatus]", panel);
-      // Redraw even after a failure, so photos already uploaded show up
-      const busy = async (job) => {
-        st.className = "status"; st.textContent = "იტვირთება…";
-        try { await job(); touch(); again(); }
-        catch (err) { again(); status(err.message, "err"); }
-      };
-
-      $("[data-add]", panel).addEventListener("change", (e) => {
-        const files = [...e.target.files];
-        if (!files.length) return;
-        busy(async () => {
-          // One at a time, keeping the order they were picked in
-          for (const file of files) { list.push({ image: await upload(file), caption: "" }); touch(); }
-        });
-      });
-
-      panel.querySelectorAll(".shot").forEach((row) => {
-        const i = Number(row.dataset.i);
-        const p = list[i];
-        bind(row, p);
-        $("[data-del]", row).addEventListener("click", () => {
-          if (!confirm("წავშალოთ ეს ფოტო?")) return;
-          list.splice(list.indexOf(p), 1); touch(); again();
-        });
-        row.querySelectorAll("[data-move]").forEach((b) => b.addEventListener("click", () => {
-          const j = i + Number(b.dataset.move);
-          [list[i], list[j]] = [list[j], list[i]]; touch(); again();
-        }));
-        $("[data-replace]", row).addEventListener("change", (e) => {
-          const file = e.target.files[0];
-          if (file) busy(async () => { p.image = await upload(file); });
-        });
-      });
+      wireShots(panel, s[panel.dataset.gallery], $("[data-upstatus]", panel), () => { if (tab === "story") renderStory(); });
     });
   }
 

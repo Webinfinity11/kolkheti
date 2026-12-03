@@ -519,74 +519,82 @@ a { color: inherit; }
   transition: transform 0.55s var(--ease), opacity 0.8s ease, rotate 0.55s var(--ease);
 }
 .acard:nth-child(even) { align-self: flex-end; rotate: 1.8deg; }
-.acard[data-video] { cursor: pointer; }
+.acard[data-href] { cursor: pointer; }
 .acard:hover { rotate: 0deg; transform: translateY(-4px); }
 .acard.will-reveal { opacity: 0; transform: translateY(24px); }
 
-.acard__head { display: flex; align-items: center; gap: 12px; min-height: 42px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
-.acard__brand { margin-right: auto; font: 700 17px/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
-.acard__kind { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #6f685a; text-align: right; }
+.acard__head { display: flex; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.acard__titles { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; }
+.acard__brand { font: 700 17px/1.2 "Cormorant Garamond", Georgia, serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
+.acard__kind { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #6f685a; }
 .acard__go {
   flex: none;
-  width: 42px;
-  height: 42px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--brass);
   border-radius: 50%;
   background: #121214;
   color: #fff;
-  font-size: 20px;
-  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
+.acard__go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.acard__go:hover, .acard__go:focus-visible { background: var(--brass); color: #121214; }
 
-.acard__top { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: clamp(14px, 2vw, 22px); align-items: start; padding: 14px 0; }
+.acard__top { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: clamp(14px, 2vw, 22px); align-items: start; padding: 14px 0; }
 .acard__photo { position: relative; aspect-ratio: 150 / 272; background: #1b1914; }
 .acard__photo img, .acard__photo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .acard__photo > span { position: absolute; inset: 0; display: grid; place-content: center; font: 600 56px/1 "Cormorant Garamond", Georgia, serif; color: var(--brass); }
+.acard[data-video]:not(.is-playing) .acard__photo { cursor: pointer; }
 .acard__watch {
   position: absolute;
-  left: 50%;
-  bottom: 14px;
-  transform: translateX(-50%);
-  padding: 11px 16px;
+  left: 8px;
+  right: 8px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px;
   border: 1px solid var(--brass);
   border-radius: 999px;
-  background: #121214;
+  background: rgba(18, 18, 20, 0.88);
   color: #fff;
   font: 700 12px/1 "Karla", sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
-.acard__watch b { margin-right: 5px; color: #e6bc6c; }
+.acard__watch b { width: 0; height: 0; border-block: 5px solid transparent; border-left: 8px solid #e6bc6c; }
+.acard.is-playing { rotate: 0deg; }
+.acard.is-playing .acard__top { grid-template-columns: minmax(0, 1fr); }
+.acard.is-playing .acard__photo { width: min(100%, 340px); aspect-ratio: 9 / 16; margin-inline: auto; }
+.acard.is-playing .acard__photo video { object-fit: contain; background: #000; }
 
 .acard__info h2 { margin: 0; font: 700 clamp(25px, 3.4vw, 32px)/1.15 "Cormorant Garamond", Georgia, serif; }
 .acard__role { margin: 4px 0 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
 .acard dl { margin: 0; }
 .acard dl div { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px dotted var(--rule); }
 .acard dl div:last-child { border-bottom: 0; }
-.acard dt { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+.acard dt { overflow-wrap: anywhere; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
 .acard dd { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 
 .acard__q { margin: 0; padding: 14px 0 0; list-style: none; counter-reset: q; border-top: 1px solid var(--rule); }
-.acard__q li { counter-increment: q; display: flex; align-items: flex-end; gap: 10px; margin-top: 8px; font: 600 20px/1.25 "Caveat", cursive; }
-.acard__q li::before { content: counter(q) "."; align-self: flex-start; color: var(--brass); }
-.acard__q i { flex: 1; min-width: 36px; margin-bottom: 4px; border-bottom: 1px solid #c9c1ab; }
+.acard__q li { counter-increment: q; display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 8px; margin-top: 10px; font: 600 20px/1.25 "Caveat", cursive; }
+.acard__q li::before { content: counter(q) "."; grid-row: 1 / span 2; color: var(--brass); }
+.acard__ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 10px; min-width: 0; }
+.acard__ask i { flex: 1; min-width: 36px; margin-bottom: 4px; border-bottom: 1px solid #c9c1ab; }
+.acard__q p { margin: 4px 0 0; padding-bottom: 6px; border-bottom: 1px solid #e4dcc4; font: 400 15px/1.5 "Karla", sans-serif; white-space: pre-line; overflow-wrap: anywhere; }
 
 @media (max-width: 560px) {
   .acard, .acard:nth-child(even) { rotate: 0deg; }
   .acard__kind { font-size: 9px; }
-  .acard__brand { font-size: 13px; }
+  .acard__brand { font-size: 13px; letter-spacing: 0.12em; }
   .acard__top { grid-template-columns: 1fr; }
   .acard__photo { width: min(100%, 230px); margin-inline: auto; }
 }
 
-/* The large video view */
-.viewer { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #0b0b0c; }
-.viewer__in { max-width: var(--measure); margin: 0 auto; padding: 24px var(--gutter) 32px; }
-.viewer__back { padding: 11px 18px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: 700 13px/1 var(--font); cursor: pointer; }
-.viewer h2 { margin: 22px 0 0; font: 400 clamp(28px, 4.5vw, 44px)/1.2 "Marcellus SC", Georgia, serif; color: #e6bc6c; }
-.viewer h2::after { content: ""; display: block; width: 52px; height: 2px; margin-top: 12px; background: #e6bc6c; }
-.viewer__stage { margin-top: 20px; }
-.viewer video { display: block; width: 100%; max-height: calc(100vh - 220px); min-height: 280px; background: #000; border-radius: 10px; }
 
 /* ---------- Detail sheet ----------
    What the pill opens today. Swap the button for a link to a real per-work
@@ -682,3 +690,26 @@ a { color: inherit; }
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
+
+/* ---------- Artist page ---------- */
+.apage { padding-block: 28px clamp(56px, 10vh, 110px); }
+.apage__back { display: inline-block; padding: 11px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font: 700 13px/1 var(--font); text-decoration: none; }
+.apage h1 { margin: 34px 0 0; font: 400 clamp(32px, 5.5vw, 56px)/1.15 "Marcellus SC", Georgia, serif; color: #e6bc6c; }
+.apage section { margin-top: clamp(44px, 8vh, 72px); }
+.apage section h2 { margin: 0 0 20px; font: 400 26px/1.2 "Marcellus SC", Georgia, serif; }
+.apage__video { display: block; width: auto; min-width: min(100%, 280px); max-width: 100%; max-height: 76vh; margin-inline: auto; background: #000; border-radius: 10px; }
+.apage__gallery { columns: 2; column-gap: 16px; }
+@media (min-width: 760px) { .apage__gallery { columns: 3; } }
+.apage__gallery figure { margin: 0 0 18px; break-inside: avoid; }
+.apage__gallery button { display: block; width: 100%; padding: 0; border: 0; background: var(--surface); cursor: zoom-in; }
+.apage__gallery img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.apage__gallery figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.apage__none { margin-top: 40px; color: var(--muted); }
+.zoom { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; width: 100%; padding: 20px; border: 0; background: rgba(8, 8, 9, 0.96); cursor: zoom-out; }
+.zoom img { max-width: 100%; max-height: calc(100vh - 40px); object-fit: contain; }
+.grid-section { overflow-x: clip; }
+/* On phones the pinned icons and contact details get a fade to sit on */
+@media (max-width: 600px) {
+  body[data-page]::after { content: ""; position: fixed; inset: auto 0 0; z-index: 7; height: calc(78px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, #0b0b0c 62%); pointer-events: none; }
+}
+.apage__back:hover, .apage__back:focus-visible { border-color: #e6bc6c; color: #e6bc6c; }

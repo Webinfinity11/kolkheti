@@ -112,21 +112,32 @@ const link = (v) => {
 const day = (v, fallback) =>
   v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : fallback;
 
-// The fields printed on an artist card. Entries saved before the card existed
-// keep their "medium" line as the title under the name.
+// The lines printed on an artist card, and the questions under them. Both are
+// free lists the admin adds to and removes from. Entries saved before that kept
+// one property per line and the questions as plain text.
+const OLD_FIELDS = [["born", "Born"], ["lives", "Lives"], ["education", "Educ"], ["style", "Style"], ["shows", "Shows"], ["prize", "Prize"], ["note", "About"]];
+const cardFields = (it) =>
+  (Array.isArray(it?.fields)
+    ? it.fields
+    : OLD_FIELDS.filter(([k]) => k !== "note" || it?.note).map(([k, label]) => ({ label, value: it?.[k] }))
+  ).slice(0, 30).map((f) => ({ label: str(f?.label, "", 60), value: str(f?.value, "", 2000) }));
+const answers = (it) =>
+  (Array.isArray(it?.qa)
+    ? it.qa
+    : String(it?.questions || "").split("\n").filter((q) => q.trim()).map((q) => ({ q }))
+  ).slice(0, 20).map((x) => ({
+    q: str(x?.q, "", 500).replace(/^\d+[.)]\s*/, ""),
+    a: str(x?.a, "", 2000),
+  }));
+
 const artist = (it) => ({
   name: str(it?.name, "", 200),
   role: str(it?.role ?? it?.medium, "", 300),
-  born: str(it?.born, "", 200),
-  lives: str(it?.lives, "", 200),
-  education: str(it?.education, "", 300),
-  style: str(it?.style, "", 300),
-  shows: str(it?.shows, "", 300),
-  prize: str(it?.prize, "", 300),
-  note: str(it?.note),
-  questions: str(it?.questions, "", 1000),
+  fields: cardFields(it),
+  qa: answers(it),
   image: url(it?.image),
   video: url(it?.video),
+  gallery: photos(it?.gallery, []),
   a: color(it?.a, "#17171a"),
   b: color(it?.b, "#2a2a30"),
 });
@@ -160,10 +171,14 @@ function section(input, def, shape = piece) {
 
 // Story photos are uploads, or the ones that ship with the site
 const picture = (v) => (/^\/assets\/story\/[\w-]+\.webp$/.test(v || "") ? v : url(v));
+// Width and height, when known, let the page keep room for a photo before it loads
+const side = (v) => (Number.isInteger(v) && v > 0 && v < 20000 ? v : undefined);
 const photos = (input, def) =>
-  (Array.isArray(input) ? input : def).slice(0, 100).map((p) => ({
+  (Array.isArray(input) ? input : def).slice(0, 200).map((p) => ({
     image: picture(p?.image),
     caption: str(p?.caption, "", 300),
+    w: side(p?.w),
+    h: side(p?.h),
   }));
 
 function story(input) {

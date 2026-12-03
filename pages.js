@@ -34,11 +34,23 @@
   }
 
   // ---------- Artist card ----------
-  const ROWS = [["born", "Born"], ["lives", "Lives"], ["education", "Educ"], ["style", "Style"], ["shows", "Shows"], ["prize", "Prize"], ["note", "About"]];
+  // The address of an artist's own page comes from the name; the position in the
+  // list stands in when there is no name
+  const slug = (it, i) => String(it.name || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || String(i + 1);
+  const shots = (it) => (it.gallery || []).filter((p) => p.image);
+  const infoRows = (it) => (it.fields || []).filter((f) => f.value)
+    .map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("");
+  // A question with no answer yet keeps its empty line, as on a printed card
+  const questionList = (it) => {
+    const list = (it.qa || []).filter((x) => x.q);
+    return list.length ? `<ol class="acard__q">${list.map((x) =>
+      `<li><div class="acard__ask"><span>${esc(x.q)}</span>${x.a ? "" : "<i></i>"}</div>${x.a ? `<p>${esc(x.a)}</p>` : ""}</li>`).join("")}</ol>` : "";
+  };
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
-  function artistCard(it) {
-    const rows = ROWS.filter(([k]) => it[k]).map(([k, label]) => `<div><dt>${label}</dt><dd>${esc(it[k])}</dd></div>`).join("");
-    const questions = (it.questions || "").split("\n").map((q) => q.trim()).filter(Boolean);
+  function artistCard(it, i) {
+    const more = it.video || shots(it).length;
+    const href = `/artist?a=${encodeURIComponent(slug(it, i))}`;
     // Without a photo, the first frame of the video stands in for it
     const photo = it.image
       ? `<img src="${esc(it.image)}" alt="${esc(it.name)}" loading="lazy">`
@@ -46,29 +58,32 @@
         ? `<video src="${esc(it.video)}#t=0.1" preload="metadata" muted playsinline></video>`
         : `<span>${esc((it.name || "").charAt(0))}</span>`;
     return `
-      <article class="acard"${it.video ? ` data-video="${esc(it.video)}"` : ""}>
+      <article class="acard"${more ? ` data-href="${href}"` : ""}${it.video ? ` data-video="${esc(it.video)}"` : ""}>
         <header class="acard__head">
-          <span class="acard__brand">Maison Colchia</span>
-          <span class="acard__kind">Artist Card · Georgia</span>
-          ${it.video ? `<button class="acard__go" type="button" data-open aria-label="Open the video of ${esc(it.name)}">→</button>` : ""}
+          <div class="acard__titles">
+            <span class="acard__brand">Maison Colchia</span>
+            <span class="acard__kind">Artist Card · Georgia</span>
+          </div>
+          ${more ? `<a class="acard__go" href="${href}" aria-label="Video and gallery of ${esc(it.name)}">${ARROW}</a>` : ""}
         </header>
         <div class="acard__top">
           <div class="acard__photo">
             ${photo}
-            ${it.video ? `<button class="acard__watch" type="button" data-watch><b>▶</b> Watch the video</button>` : ""}
+            ${it.video ? `<button class="acard__watch" type="button" data-watch aria-label="Watch the video of ${esc(it.name)}"><b></b><span>Watch video</span></button>` : ""}
           </div>
           <div class="acard__info">
             <h2>${esc(it.name)}</h2>
             ${it.role ? `<p class="acard__role">${esc(it.role)}</p>` : ""}
-            <dl>${rows}</dl>
+            <dl>${infoRows(it)}</dl>
           </div>
         </div>
-        ${questions.length ? `<ol class="acard__q">${questions.map((q) => `<li><span>${esc(q.replace(/^\d+[.)]\s*/, ""))}</span><i></i></li>`).join("")}</ol>` : ""}
+        ${questionList(it)}
       </article>`;
   }
 
-  const player = (src) => {
+  const player = (src, poster) => {
     const v = document.createElement("video");
+    if (poster) v.poster = poster;
     v.src = src;
     v.controls = true;
     v.autoplay = true;
@@ -76,48 +91,57 @@
     return v;
   };
 
-  // The large view: back button, the name, the video
-  function openViewer(card) {
-    const back = document.activeElement;
-    document.querySelectorAll(".acard video").forEach((v) => v.pause());
-    const el = document.createElement("div");
-    el.className = "viewer";
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-modal", "true");
-    el.innerHTML = `<div class="viewer__in">
-      <button class="viewer__back" type="button">← Back to the artist card</button>
-      <h2></h2>
-      <div class="viewer__stage"></div>
-    </div>`;
-    el.querySelector("h2").textContent = card.querySelector("h2").textContent;
-    el.querySelector(".viewer__stage").append(player(card.dataset.video));
-    const close = () => {
-      el.remove();
-      document.body.style.overflow = "";
-      document.removeEventListener("keydown", key);
-      back?.focus?.();
-    };
-    const key = (e) => { if (e.key === "Escape") close(); };
-    el.querySelector(".viewer__back").addEventListener("click", close);
+  // The photo plays the video right on the card; the arrow, or the rest of the
+  // card, leads to the artist's page
+  document.addEventListener("click", (e) => {
+    const card = e.target.closest(".acard");
+    if (!card || e.target.closest("a")) return;
+    if (card.dataset.video && e.target.closest(".acard__photo")) {
+      if (card.classList.contains("is-playing")) return; // the player's own controls
+      document.querySelectorAll(".acard video[controls]").forEach((v) => v.pause());
+      card.classList.add("is-playing");
+      const box = card.querySelector(".acard__photo");
+      box.replaceChildren(player(card.dataset.video, box.querySelector("img")?.src));
+      return;
+    }
+    if (card.dataset.href && !String(window.getSelection())) location.href = card.dataset.href;
+  });
+
+  // ---------- Artist page ----------
+  function renderArtist(s) {
+    const want = new URLSearchParams(location.search).get("a");
+    const i = s.items.findIndex((it, n) => slug(it, n) === want);
+    const box = slot("artist");
+    if (i < 0) { box.innerHTML = `<p class="apage__none">This artist was not found.</p>`; return; }
+    const it = s.items[i];
+    const list = shots(it);
+    box.innerHTML = `
+      <h1>${esc(it.name)}</h1>
+      ${it.video ? `<section><h2>Video</h2><video class="apage__video" src="${esc(it.video)}${it.image ? `" poster="${esc(it.image)}` : "#t=0.1"}" controls playsinline preload="metadata"></video></section>` : ""}
+      ${list.length ? `<section><h2>Gallery</h2><div class="apage__gallery">${list.map((p) =>
+        `<figure><button type="button" data-zoom="${esc(p.image)}"><img src="${esc(p.image)}" alt="${esc(p.caption || it.name)}"${p.w && p.h ? ` width="${p.w}" height="${p.h}"` : ""} loading="lazy" decoding="async"></button>${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}</div></section>` : ""}`;
+    document.title = `${it.name} - Maison Colchia`;
+  }
+
+  // A gallery photo opens large; a click or Escape closes it
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-zoom]");
+    if (!btn) return;
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "zoom";
+    el.setAttribute("aria-label", "Close photo");
+    const img = new Image();
+    img.src = btn.dataset.zoom;
+    img.alt = "";
+    el.append(img);
+    const close = () => { el.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", key); btn.focus(); };
+    const key = (ev) => { if (ev.key === "Escape") close(); };
+    el.addEventListener("click", close);
     document.addEventListener("keydown", key);
     document.body.append(el);
     document.body.style.overflow = "hidden";
-    el.querySelector(".viewer__back").focus();
-  }
-
-  // "Watch the video" plays inside the photo; the rest of the card opens the
-  // large view
-  document.addEventListener("click", (e) => {
-    const card = e.target.closest(".acard[data-video]");
-    if (!card) return;
-    if (e.target.closest("[data-watch]")) {
-      const box = card.querySelector(".acard__photo");
-      box.replaceChildren(player(card.dataset.video));
-      return;
-    }
-    // Leave the inline player's own controls alone
-    if (e.target.closest("video[controls]")) return;
-    openViewer(card);
+    el.focus();
   });
 
   function renderStory(s) {
@@ -143,6 +167,7 @@
 
   function render(c) {
     if (page === "story") return c.story && renderStory(c.story);
+    if (page === "artist") return c.artists && renderArtist(c.artists);
     const s = c[page];
     if (!s) return;
     // Jewelry shows only a message until at least one collection has a photo
