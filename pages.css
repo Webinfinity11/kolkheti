@@ -567,10 +567,6 @@ a { color: inherit; }
   cursor: pointer;
 }
 .acard__watch b { width: 0; height: 0; border-block: 5px solid transparent; border-left: 8px solid #e6bc6c; }
-.acard.is-playing { rotate: 0deg; }
-.acard.is-playing .acard__top { grid-template-columns: minmax(0, 1fr); }
-.acard.is-playing .acard__photo { width: min(100%, 340px); aspect-ratio: 9 / 16; margin-inline: auto; }
-.acard.is-playing .acard__photo video { object-fit: contain; background: #000; }
 
 .acard__info h2 { margin: 0; font: 700 clamp(25px, 3.4vw, 32px)/1.15 "Cormorant Garamond", Georgia, serif; }
 .acard__role { margin: 4px 0 10px; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--brass); }
